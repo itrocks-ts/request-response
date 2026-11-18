@@ -37,16 +37,20 @@ export class Request<T extends object = object>
 
 	applicationPath(path: string): string
 	{
-		if (!this.basePath || ((path !== this.basePath) && !path.startsWith(this.basePath + '/'))) return path
-		return path.slice(this.basePath.length) || '/'
+		return (!this.basePath || ((path !== this.basePath) && !path.startsWith(this.basePath + '/')))
+			? path
+			: path.slice(this.basePath.length) || '/'
 	}
 
 	publicUrl(path: string): string
 	{
-		if (!this.basePath || !path.startsWith('/') || path.startsWith('//')
+		return (
+			!this.basePath || !path.startsWith('/') || path.startsWith('//')
 			|| (path === this.basePath) || path.startsWith(this.basePath + '/')
-			|| path.startsWith(this.basePath + '?') || path.startsWith(this.basePath + '#')) return path
-		return this.basePath + path
+			|| path.startsWith(this.basePath + '?') || path.startsWith(this.basePath + '#')
+		)
+			? path
+			: (this.basePath + path)
 	}
 
 	get url()
