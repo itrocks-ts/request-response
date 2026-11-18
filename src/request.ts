@@ -29,13 +29,30 @@ export class Request<T extends object = object>
 		public readonly parameters: Parameters           = {},
 		public readonly data:       RecursiveValueObject = {},
 		public readonly session:    Session              = {},
-		public readonly raw?:       T
-	) {}
+		public readonly raw?:       T,
+		public readonly basePath:   string = ''
+	) {
+		this.path = this.applicationPath(path)
+	}
+
+	applicationPath(path: string): string
+	{
+		if (!this.basePath || ((path !== this.basePath) && !path.startsWith(this.basePath + '/'))) return path
+		return path.slice(this.basePath.length) || '/'
+	}
+
+	publicUrl(path: string): string
+	{
+		if (!this.basePath || !path.startsWith('/') || path.startsWith('//')
+			|| (path === this.basePath) || path.startsWith(this.basePath + '/')
+			|| path.startsWith(this.basePath + '?') || path.startsWith(this.basePath + '#')) return path
+		return this.basePath + path
+	}
 
 	get url()
 	{
 		const port  = (this.port ? (':' + this.port) : '')
-		const value = new URL(this.scheme + '://' + this.host + port + this.path)
+		const value = new URL(this.scheme + '://' + this.host + port + this.publicUrl(this.path))
 		Object.defineProperty(this, 'url', { configurable: true, enumerable: false, value, writable: true })
 		return value
 	}

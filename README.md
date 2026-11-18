@@ -96,7 +96,7 @@ Represents an HTTP request in a structured, type-safe way.
 #### Constructor
 
 ```ts
-// new Request(method, scheme, host, port, path, headers?, parameters?, data?, session?, raw?)
+// new Request(method, scheme, host, port, path, headers?, parameters?, data?, session?, raw?, basePath?)
 ```
 
 Parameters:
@@ -111,6 +111,8 @@ Parameters:
 - `data?: RecursiveValueObject` – Request body data (e.g. JSON, form data).
 - `session?: Session` – Arbitrary session data associated with the request.
 - `raw?: T` – Optional raw framework request object for advanced use cases.
+- `basePath?: string` – Public mount path without a trailing slash, such as `/tools/showtime`; defaults to `''`.
+  `path` remains application-relative whether the adapter supplies a prefixed or an already stripped path.
 
 Typical usage when adapting from a framework request:
 
@@ -161,7 +163,11 @@ function toRequest (raw: any): Request {
 #### Getter
 
 - `url: URL` – Convenience getter returning the fully-qualified URL
-  reconstructed from `scheme`, `host`, `port` and `path`.
+  reconstructed from `scheme`, `host`, `port`, `basePath` and `path`.
+
+`request.publicUrl(path)` adds the mount path to application-root URLs. Already prefixed URLs, relative references,
+fragments and external URLs are preserved. For example, `/movie?sort=title` becomes `/showtime/movie?sort=title`.
+`request.applicationPath(path)` removes the public mount prefix at a path boundary.
 
 ### `class RequestFile`
 
