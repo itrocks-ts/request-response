@@ -31,9 +31,7 @@ export class Request<T extends object = object>
 		public readonly session:    Session              = {},
 		public readonly raw?:       T,
 		public readonly basePath:   string = ''
-	) {
-		this.path = this.applicationPath(path)
-	}
+	) {}
 
 	applicationPath(path: string): string
 	{
@@ -44,11 +42,7 @@ export class Request<T extends object = object>
 
 	publicUrl(path: string): string
 	{
-		return (
-			!this.basePath || !path.startsWith('/') || path.startsWith('//')
-			|| (path === this.basePath) || path.startsWith(this.basePath + '/')
-			|| path.startsWith(this.basePath + '?') || path.startsWith(this.basePath + '#')
-		)
+		return (!this.basePath || !path.startsWith('/') || path.startsWith('//'))
 			? path
 			: (this.basePath + path)
 	}

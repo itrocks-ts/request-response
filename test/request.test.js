@@ -8,23 +8,23 @@ function request(path, basePath = '')
 }
 
 it('separates a mounted public URL from its application path', () => {
-	for (const path of ['/movie', '/nested/site/movie']) {
-		const mounted = request(path, '/nested/site')
-		assert.equal(mounted.path, '/movie')
-		assert.equal(mounted.url.href, 'https://example.org/nested/site/movie')
-	}
-	assert.equal(request('/nested/site', '/nested/site').path, '/')
+	const mounted = request('/movie', '/nested/site')
+	assert.equal(mounted.path, '/movie')
+	assert.equal(mounted.url.href, 'https://example.org/nested/site/movie')
+	assert.equal(mounted.applicationPath('/nested/site/movie'), '/movie')
+	assert.equal(mounted.applicationPath('/nested/site'), '/')
 	assert.equal(request('/nested/sitewide', '/nested/site').path, '/nested/sitewide')
 	assert.equal(request('/movie').url.href, 'https://example.org/movie')
+	assert.equal(request('/ticket', '/ticket').url.href, 'https://example.org/ticket/ticket')
 })
 
 it('prefixes application URLs once, preserving query strings, fragments and external destinations', () => {
 	const mounted = request('/', '/site')
-	for (const path of ['/', '/movie?sort=title#results', '/sitewide']) {
+	for (const path of ['/', '/movie?sort=title#results', '/site', '/site/item', '/site?sort=title', '/site#results',
+		'/sitewide']) {
 		assert.equal(mounted.publicUrl(path), '/site' + path)
-		assert.equal(mounted.publicUrl(mounted.publicUrl(path)), '/site' + path)
 	}
-	for (const path of ['/site', '/site?sort=title', '/site#results', '#results', '?sort=title',
+	for (const path of ['#results', '?sort=title',
 		'./movie', '//external.example/path', 'https://external.example/path', 'mailto:user@example.org']) {
 		assert.equal(mounted.publicUrl(path), path)
 	}

@@ -105,14 +105,13 @@ Parameters:
 - `scheme: string` – URL scheme (for example `"http"` or `"https"`).
 - `host: string` – Host name (without scheme or port).
 - `port: number` – Port number.
-- `path: string` – Request path including query string.
+- `path: string` – Application-relative request path, with any public mount prefix already removed by the adapter.
 - `headers?: Headers` – Normalised HTTP headers.
 - `parameters?: Parameters` – Parsed query-string parameters.
 - `data?: RecursiveValueObject` – Request body data (e.g. JSON, form data).
 - `session?: Session` – Arbitrary session data associated with the request.
 - `raw?: T` – Optional raw framework request object for advanced use cases.
 - `basePath?: string` – Public mount path without a trailing slash, such as `/tools/showtime`; defaults to `''`.
-  `path` remains application-relative whether the adapter supplies a prefixed or an already stripped path.
 
 Typical usage when adapting from a framework request:
 
@@ -165,8 +164,9 @@ function toRequest (raw: any): Request {
 - `url: URL` – Convenience getter returning the fully-qualified URL
   reconstructed from `scheme`, `host`, `port`, `basePath` and `path`.
 
-`request.publicUrl(path)` adds the mount path to application-root URLs. Already prefixed URLs, relative references,
-fragments and external URLs are preserved. For example, `/movie?sort=title` becomes `/showtime/movie?sort=title`.
+`request.publicUrl(path)` takes an application-relative URL and adds the mount path to root-relative URLs.
+Relative references, fragments and external URLs are preserved. With a mount path of `/ticket`,
+`request.publicUrl('/ticket')` returns `/ticket/ticket`.
 `request.applicationPath(path)` removes the public mount prefix at a path boundary.
 
 ### `class RequestFile`
